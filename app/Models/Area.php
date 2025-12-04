@@ -1,9 +1,15 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
 class Area extends Model
 {
-    protected $fillable = ['name', 'acronym'];
+    protected $fillable = [
+        'name', 
+        'acronym', 
+        'description', // Agregado
+        'status'       // Agregado
+    ];
 }

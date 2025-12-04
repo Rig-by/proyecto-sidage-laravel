@@ -10,14 +10,16 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up()
-{
-    Schema::create('areas', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('acronym')->nullable();
-        $table->timestamps();
-    });
-}
+    {
+        Schema::create('areas', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('acronym')->nullable();
+            $table->text('description')->nullable(); // Faltaba esta columna
+            $table->enum('status', ['active', 'inactive'])->default('active'); // Faltaba esta columna
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

@@ -3,20 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Institution;
-use App\Models\Area;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 
 class UserController extends Controller
 {
-    // LISTAR USUARIOS
     public function index(Request $request)
     {
-        $query = User::with(['institution', 'area']); // Cargar relaciones optimizadas
+        $query = User::query();
 
-        // Filtro de búsqueda (Nombre o Email)
+        // Búsqueda por nombre o correo
         if ($search = $request->input('search')) {
             $query->where(function($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
@@ -24,49 +21,67 @@ class UserController extends Controller
             });
         }
 
-        // Filtro por Rol
+        // Filtro por rol
         if ($role = $request->input('role')) {
-            if($role != 'all') $query->where('role', $role);
+            $query->where('role', $role);
         }
 
-        $users = $query->paginate(10); // Paginación real de 10 en 10
+        $users = $query->latest()->paginate(10);
 
         return view('users.index', compact('users'));
     }
 
-    // MOSTRAR FORMULARIO DE CREACIÓN
-    public function create()
-    {
-        $institutions = Institution::all();
-        $areas = Area::all();
-        return view('users.create', compact('institutions', 'areas'));
-    }
-
-    // GUARDAR USUARIO EN BD
     public function store(Request $request)
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'role' => ['required', 'in:admin,user,student'], // Ajusta los roles según tu app
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'string'],
-            'institution_id' => ['nullable', 'exists:institutions,id'],
-            'area_id' => ['nullable', 'exists:areas,id'],
         ]);
 
         User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'phone' => $request->phone,
-            'password' => Hash::make($request->password),
             'role' => $request->role,
-            'status' => 'active',
-            'institution_id' => $request->institution_id,
-            'area_id' => $request->area_id,
+            'password' => Hash::make($request->password),
         ]);
 
-        return redirect()->route('users.index')->with('success', 'Usuario creado correctamente.');
+        return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente.');
     }
 
-    // (Aquí irían edit, update y destroy después)
+    public function update(Request $request, User $user)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'role' => ['required', 'in:admin,user,student'],
+            'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
+        ]);
+
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'role' => $request->role,
+        ];
+
+        // Solo actualizamos la contraseña si se envió una nueva
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $user->update($data);
+
+        return redirect()->route('users.index')->with('success', 'Usuario actualizado correctamente.');
+    }
+
+    public function destroy(User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'No puedes eliminar tu propia cuenta.');
+        }
+
+        $user->delete();
+        return redirect()->route('users.index')->with('success', 'Usuario eliminado correctamente.');
+    }
 }
