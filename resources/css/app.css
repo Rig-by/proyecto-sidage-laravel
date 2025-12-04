@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Paleta de Colores Material Design 3 */
+  --md-primary: #1976D2;
+  --md-primary-hover: #1565C0;
+  --md-primary-foreground: #FFFFFF;
+  
+  --md-secondary: #26A69A;
+  --md-secondary-hover: #00897B;
+  --md-secondary-foreground: #FFFFFF;
+  
+  --md-background: #FAFAFA;
+  --md-surface: #FFFFFF;
+  --md-surface-variant: #F5F5F5;
+  
+  --md-success: #4CAF50;
+  --md-success-foreground: #FFFFFF;
+  
+  --md-warning: #FF9800;
+  --md-warning-foreground: #FFFFFF;
+  
+  --md-error: #F44336;
+  --md-error-foreground: #FFFFFF;
+  
+  --md-text-primary: rgba(0, 0, 0, 0.87);
+  --md-text-secondary: rgba(0, 0, 0, 0.6);
+  --md-text-disabled: rgba(0, 0, 0, 0.38);
+  
+  --md-divider: rgba(0, 0, 0, 0.12);
+  --md-border: rgba(0, 0, 0, 0.12);
+  
+  /* Sombras (Elevations) */
+  --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --md-elevation-2: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --md-elevation-3: 0 4px 8px rgba(0, 0, 0, 0.12);
+  --md-elevation-4: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+body {
+    background-color: var(--md-background);
+    color: var(--md-text-primary);
+    font-family: 'Roboto', sans-serif;
+}
+
+/* Clases de utilidad personalizadas */
+.md-card {
+    background-color: var(--md-surface);
+    border-radius: 8px;
+    box-shadow: var(--md-elevation-2);
+}
+
+.text-primary { color: var(--md-primary); }
+.text-secondary { color: var(--md-text-secondary); }
